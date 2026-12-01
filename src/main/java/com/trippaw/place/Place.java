@@ -8,9 +8,10 @@ import org.hibernate.annotations.UpdateTimestamp;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(
-        name="place"
-        )
+@Table(name = "place", indexes = {
+        @Index(name = "idx_place_region_category", columnList = "areacode,sigungucode,content_type_id"),
+        @Index(name = "idx_place_name", columnList = "name")
+})
 @Data
 public class Place {
 

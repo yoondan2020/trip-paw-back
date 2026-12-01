@@ -1,55 +1,39 @@
 package com.trippaw.place;
 
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
-
-import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestController
+@RequiredArgsConstructor
+@RequestMapping("/places")
 public class PlaceController {
 
-    private PlaceService placeService;
+    private final PlaceService placeService;
 
-    public PlaceController(PlaceService placeService){
-        this.placeService = placeService;
+    @GetMapping
+    public PlaceListResponseDTO search(
+            @RequestParam Integer areaCode,
+            @RequestParam(required = false) Integer sigunguCode,
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) Integer contentTypeId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size
+    ) {
+        if (areaCode <= 0 || page < 0 || size < 1 || size > 100
+                || (sigunguCode != null && sigunguCode <= 0)
+                || (contentTypeId != null && contentTypeId <= 0)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "검색 조건을 확인해 주세요.");
+        }
+        return PlaceListResponseDTO.from(placeService.search(
+                areaCode, sigunguCode, keyword, contentTypeId, PageRequest.of(page, size)
+        ));
     }
 
-    // P-001
     @GetMapping("/{placeId}")
-    public Place findById(Long id){
-        return placeService.findById(id);
+    public PlaceResponseDTO getPlace(@PathVariable Long placeId) {
+        return PlaceResponseDTO.from(placeService.findById(placeId));
     }
-
-    // P-002
-    @GetMapping("/")
-    public List<Place> findByAll() {
-        return placeService.findByAll();
-    }
-
-    // P-003
-    @GetMapping("/search")
-    public List<Place> findByKeyword(@RequestParam String keyword) {
-        return placeService.findByKeyword(keyword);
-    }
-
-    // P-004
-    @GetMapping("/area/{areaCode}")
-    public List<Place> findByAreacode(String areaCode) {
-        return placeService.findByAreacode(areaCode);
-    }
-
-    // P-005
-    @GetMapping("/contentType/{contentTypeId}")
-    public List<Place> findByContentTypeId(String contentTypeId){
-        return placeService.findByContentTypeId(contentTypeId);
-    }
-
-    // P-006
-    @GetMapping("/near")
-    public List<Place> findByNearPlace(@RequestParam String mapx, @RequestParam String mapy) {
-        return placeService.findByNearPlace(mapx, mapy);
-    }
-
 }

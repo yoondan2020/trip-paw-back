@@ -1,6 +1,7 @@
 package com.trippaw.tripplan;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.security.Principal;
@@ -13,39 +14,44 @@ public class TripPlanController {
 
     private final TripPlanService tripPlanService;
 
-    // T-001
-    @GetMapping("/{planId}")
-    public TripPlan getPlan(@PathVariable Long planId) {
-        return tripPlanService.getPlan(planId);
-    }
-
-    // T-002
     @PostMapping
-    public TripPlan createPlan(@RequestBody TripPlanRequestDTO dto) {
-        return tripPlanService.createPlan(dto);
+    @ResponseStatus(HttpStatus.CREATED)
+    public TripPlanResponseDTO createPlan(@RequestBody TripPlanRequestDTO dto, Principal principal) {
+        return tripPlanService.createPlan(dto, principal);
     }
 
-    // T-003
     @GetMapping
-    public List<TripPlan> getPlans(Principal principal) {
+    public List<TripPlanSummaryDTO> getPlans(Principal principal) {
         return tripPlanService.getPlans(principal);
     }
 
-    // T-004
-    @DeleteMapping("/{planId}")
-    public void deletePlan(@PathVariable Long planId) {
-        tripPlanService.deletePlan(planId);
+    @GetMapping("/{planId}")
+    public TripPlanResponseDTO getPlan(@PathVariable Long planId, Principal principal) {
+        return tripPlanService.getPlan(planId, principal);
     }
 
-    // T-005
     @PatchMapping("/{planId}")
-    public TripPlan patchPlan(@PathVariable Long planId, @RequestBody TripPlanRequestDTO dto) {
-        return tripPlanService.patchPlan(planId, dto);
+    public TripPlanResponseDTO patchPlan(
+            @PathVariable Long planId,
+            @RequestBody TripPlanPatchRequestDTO dto,
+            Principal principal
+    ) {
+        return tripPlanService.patchPlan(planId, dto, principal);
     }
 
-    // T-006
-    @PostMapping("/")
-    public  TripPlan savePlan(@RequestBody TripPlanRequestDTO dto, Principal principal) {
-        return tripPlanService.savePlan(dto, principal);
+    @PutMapping("/{planId}/days/{dayNumber}/places")
+    public TripPlanResponseDTO replaceDayPlaces(
+            @PathVariable Long planId,
+            @PathVariable Long dayNumber,
+            @RequestBody RoutePlacesRequestDTO dto,
+            Principal principal
+    ) {
+        return tripPlanService.replaceDayPlaces(planId, dayNumber, dto, principal);
+    }
+
+    @DeleteMapping("/{planId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deletePlan(@PathVariable Long planId, Principal principal) {
+        tripPlanService.deletePlan(planId, principal);
     }
 }
